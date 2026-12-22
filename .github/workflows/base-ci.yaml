@@ -60,7 +60,7 @@ jobs:
         with:
           persist-credentials: false
       - name: 🚀 Run Hadolint
-        uses: brpaz/hadolint-action@c27bd9edc1e95eed30474db8f295ff5807ebca14 # v1.5.0
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: "./${{ needs.information.outputs.target }}/Dockerfile"
 
