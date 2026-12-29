@@ -1,0 +1,5 @@
+---
+# The shared configuration still uses the Release Drafter v7 variables, as the
+# apps run v7 until they move to the next release of these workflows.
+_extends: .github
+change-template: "- $CHANGE_TITLE @$CHANGE_AUTHOR ([$CHANGE_REFERENCE]($CHANGE_URL))"
