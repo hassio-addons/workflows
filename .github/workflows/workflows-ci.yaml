@@ -28,6 +28,9 @@ jobs:
           persist-credentials: false
       - name: 🚀 Run Shellcheck
         uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
+        with:
+          # renovate: datasource=github-releases depName=koalaman/shellcheck
+          version: v0.12.0
         env:
           SHELLCHECK_OPTS: -s bash
 
@@ -53,11 +56,10 @@ jobs:
         with:
           persist-credentials: false
       - name: 🚀 Run Prettier
-        uses: creyD/prettier_action@e1a57455a9970a68d6e4aa48d8310f842daa777c # v4.7.0
-        with:
-          prettier_options: --check **/*.{json,js,md,yaml}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # renovate: datasource=npm depName=prettier
+          PRETTIER_VERSION: 3.10.3
+        run: npx --yes "prettier@${PRETTIER_VERSION}" --check "**/*.{json,js,md,yaml,yml}"
 
   lint-zizmor:
     name: zizmor

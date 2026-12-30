@@ -96,12 +96,27 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: 🔍 Find Bashio scripts
+        id: scripts
+        run: |
+          # Bashio scripts can have any name and are not recognised as shell by
+          # the action below, so look for them by their shebang.
+          names=$(
+            find . -type f -not -path "./.git/*" -exec awk '
+              FNR == 1 && /^#!.*with-contenv +(bashio|bash|sh)/ {
+                n = split(FILENAME, path, "/")
+                print path[n]
+              }
+              { nextfile }
+            ' {} + | sort --unique | tr "\n" " "
+          )
+          echo "names=${names}" >> "$GITHUB_OUTPUT"
       - name: 🚀 Run Shellcheck
         uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         with:
-          # S6 service scripts are extensionless and use a `bashio` shebang,
-          # which the action's own discovery does not recognise as shell.
-          additional_files: run finish healthcheck
+          additional_files: run finish healthcheck ${{ steps.scripts.outputs.names }}
+          # renovate: datasource=github-releases depName=koalaman/shellcheck
+          version: v0.12.0
         env:
           SHELLCHECK_OPTS: -s bash
 
@@ -127,11 +142,10 @@ jobs:
         with:
           persist-credentials: false
       - name: 🚀 Run Prettier
-        uses: creyD/prettier_action@e1a57455a9970a68d6e4aa48d8310f842daa777c # v4.7.0
-        with:
-          prettier_options: --check **/*.{json,js,md,yaml}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # renovate: datasource=npm depName=prettier
+          PRETTIER_VERSION: 3.10.3
+        run: npx --yes "prettier@${PRETTIER_VERSION}" --check "**/*.{json,js,md,yaml,yml}"
 
   lint-zizmor:
     name: zizmor
