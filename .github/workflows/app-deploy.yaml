@@ -1,8 +1,10 @@
 ---
 name: Deploy
 
+# A release has its own queue. Sharing one with the updates on the main branch
+# would let a new merge cancel a release that is still waiting for its turn.
 concurrency:
-  group: queue
+  group: queue-${{ github.ref }}
 
 # yamllint disable-line rule:truthy
 on:
@@ -200,7 +202,7 @@ jobs:
     if: needs.information.outputs.environment == 'edge'
     needs:
       - information
-      - deploy
+      - manifest
     environment:
       name: edge
     runs-on: ubuntu-latest
@@ -226,7 +228,7 @@ jobs:
       needs.information.outputs.environment == 'stable'
     needs:
       - information
-      - deploy
+      - manifest
     environment:
       name: beta
     runs-on: ubuntu-latest
@@ -250,7 +252,7 @@ jobs:
     if: needs.information.outputs.environment == 'stable'
     needs:
       - information
-      - deploy
+      - manifest
     environment:
       name: stable
     runs-on: ubuntu-latest

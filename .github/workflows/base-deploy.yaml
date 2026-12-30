@@ -9,8 +9,10 @@ permissions:
   contents: read
   packages: write
 
+# A release has its own queue. Sharing one with the updates on the main branch
+# would let a new merge cancel a release that is still waiting for its turn.
 concurrency:
-  group: queue
+  group: queue-${{ github.ref }}
 
 jobs:
   information:
