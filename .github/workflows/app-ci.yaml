@@ -24,6 +24,7 @@ jobs:
   information:
     name: Gather app information
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       architectures: ${{ steps.information.outputs.architectures }}
       build: ${{ steps.information.outputs.build }}
@@ -56,6 +57,7 @@ jobs:
     needs:
       - information
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,6 +74,7 @@ jobs:
     needs:
       - information
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,6 +91,7 @@ jobs:
   lint-json:
     name: JSON Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,6 +111,7 @@ jobs:
   lint-shellcheck:
     name: Shellcheck
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,6 +129,7 @@ jobs:
   lint-yamllint:
     name: YAMLLint
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -135,6 +141,7 @@ jobs:
   lint-prettier:
     name: Prettier
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -150,6 +157,7 @@ jobs:
   lint-zizmor:
     name: zizmor
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -162,6 +170,7 @@ jobs:
     name: Dependency review
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -182,6 +191,7 @@ jobs:
       - lint-yamllint
       - lint-zizmor
     runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 60
     strategy:
       matrix:
         architecture: ${{ fromJson(needs.information.outputs.architectures) }}
