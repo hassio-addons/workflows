@@ -25,6 +25,22 @@ While these workflows are public, they are subjected to change and not
 versioned in terms of releases. Using them from this repository directly for
 other project is possible, but not recommended for that reason.
 
+## Signed images
+
+All images we publish are signed with [Cosign][cosign]. To check that an image
+really came from us, verify it against the repository of the app. For example,
+for the SSH app:
+
+```bash
+cosign verify ghcr.io/hassio-addons/ssh:edge \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp '^https://github\.com/hassio-addons/workflows/' \
+  --certificate-github-workflow-repository hassio-addons/app-ssh
+```
+
+Workflows that call `app-deploy.yaml` or `base-deploy.yaml` need the
+`id-token: write` permission for this.
+
 ## Changelog & Releases
 
 Unlike all other projects provided by the Home Assistant Community Apps
@@ -99,6 +115,7 @@ SOFTWARE.
 [commits-shield]: https://img.shields.io/github/commit-activity/y/hassio-addons/workflows.svg
 [commits]: https://github.com/hassio-addons/workflows/commits/main
 [contributors]: https://github.com/hassio-addons/workflows/graphs/contributors
+[cosign]: https://docs.sigstore.dev/cosign/
 [discord-ha]: https://discord.gg/c5DvZ4e
 [discord-shield]: https://img.shields.io/discord/478094546522079232.svg
 [discord]: https://discord.me/hassioaddons
