@@ -63,7 +63,6 @@ jobs:
     name: 👷 Build & Deploy ${{ matrix.architecture }}
     permissions:
       contents: read
-      id-token: write # Proves to Cosign who is signing
       packages: write
     needs: information
     runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
@@ -72,6 +71,9 @@ jobs:
       fail-fast: false
       matrix:
         architecture: ${{ fromJson(needs.information.outputs.architectures) }}
+    outputs:
+      aarch64: ${{ steps.digest.outputs.aarch64 }}
+      amd64: ${{ steps.digest.outputs.amd64 }}
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@v7.0.1
@@ -112,12 +114,10 @@ jobs:
         id: build
         uses: docker/build-push-action@v7.4.0
         with:
-          outputs: type=image,push=true,compression=zstd,compression-level=9,force-compression=true,oci-mediatypes=true
-          # yamllint disable rule:line-length
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}/${{ matrix.architecture }}:${{ needs.information.outputs.environment }}
-            ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}/${{ matrix.architecture }}:${{ needs.information.outputs.version }}
-          # yamllint enable rule:line-length
+          # Pushed without a tag, as it only becomes usable as part of the
+          # multi-architecture image. So it shows as untagged on GitHub, but
+          # removing it breaks that image!
+          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }},push-by-digest=true,name-canonical=true,push=true,compression=zstd,compression-level=9,force-compression=true,oci-mediatypes=true
           # zizmor: ignore[template-injection] - path input to action, not shell-executed
           context: ${{ needs.information.outputs.target }}
           file: ${{ needs.information.outputs.target }}/Dockerfile
@@ -131,20 +131,12 @@ jobs:
             BUILD_REF=${{ github.sha }}
             BUILD_REPOSITORY=${{ github.repository }}
             BUILD_VERSION=${{ needs.information.outputs.version }}
-      - name: 🏗 Set up Cosign
-        uses: sigstore/cosign-installer@v4.1.4
-      - name: 🔏 Sign image
+      - name: ℹ️ Pass on the digest
+        id: digest
         env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}/${{ matrix.architecture }}@${{ steps.build.outputs.digest }}
-        run: |
-          # The signing services can have a hiccup, so give them a few tries
-          for attempt in {1..5}; do
-            cosign sign --yes "${IMAGE}" && exit 0
-            echo "Attempt ${attempt} failed, trying again..."
-            sleep $((2 ** attempt))
-          done
-          echo "::error::Could not sign ${IMAGE}"
-          exit 1
+          ARCHITECTURE: ${{ matrix.architecture }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "${ARCHITECTURE}=${DIGEST}" >> "$GITHUB_OUTPUT"
 
   manifest:
     name: 👷 Build & Push Multi Arch Manifest
@@ -173,10 +165,16 @@ jobs:
           ENVIRONMENT: ${{ needs.information.outputs.environment }}
           VERSION: ${{ needs.information.outputs.version }}
           ARCHITECTURES: ${{ needs.information.outputs.architectures }}
+          DIGESTS: ${{ toJson(needs.deploy.outputs) }}
         run: |
           sources=()
           for arch in $(jq -r '.[]' <<< "${ARCHITECTURES}"); do
-            sources+=("${IMAGE}/${arch}:${VERSION}")
+            if ! digest=$(jq -er --arg arch "${arch}" '.[$arch] // ""
+              | select(startswith("sha256:"))' <<< "${DIGESTS}"); then
+              echo "::error::There is no image for ${arch}"
+              exit 1
+            fi
+            sources+=("${IMAGE}@${digest}")
           done
 
           docker buildx imagetools create \
