@@ -20,10 +20,11 @@ jobs:
   labels:
     name: ♻️ Sync labels
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: ⤵️ Download latest labels definitions
         run: |
-          curl -s --retry 5 \
+          curl --fail --silent --show-error --location --retry 5 \
             "https://raw.githubusercontent.com/hassio-addons/workflows/main/.github/labels.yml" \
             > labels.yml
       - name: 🚀 Run Label Syncer
