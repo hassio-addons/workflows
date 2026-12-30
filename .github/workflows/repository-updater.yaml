@@ -11,8 +11,11 @@ on:
 permissions:
   contents: read
 
+# Every run publishes a different app, so all of them have to wait their turn. By
+# default only one can, and each new run cancels the one that was waiting.
 concurrency:
   group: queue
+  queue: max
 
 jobs:
   publish:
