@@ -35,7 +35,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   information:
@@ -98,10 +97,14 @@ jobs:
 
   deploy:
     name: 👷 Build & Deploy ${{ matrix.architecture }}
+    permissions:
+      contents: read
+      packages: write
     needs: information
     runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 60
     strategy:
+      fail-fast: false
       matrix:
         architecture: ${{ fromJson(needs.information.outputs.architectures) }}
     steps:
@@ -147,9 +150,7 @@ jobs:
           # zizmor: ignore[template-injection] - path input to action, not shell-executed
           context: ${{ needs.information.outputs.target }}
           file: ${{ needs.information.outputs.target }}/Dockerfile
-          cache-from: |
-            type=gha,scope=${{ matrix.architecture }}
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}/${{ matrix.architecture }}:edge
+          cache-from: type=gha,scope=${{ matrix.architecture }}
           cache-to: type=gha,mode=max,scope=${{ matrix.architecture }}
           platforms: ${{ steps.flags.outputs.platform }}
           build-args: |
@@ -164,6 +165,8 @@ jobs:
 
   manifest:
     name: 👷 Build & Push Multi Arch Manifest
+    permissions:
+      packages: write
     needs:
       - information
       - deploy
@@ -202,6 +205,7 @@ jobs:
 
   publish-edge:
     name: 📢 Publish to edge repository
+    permissions: {}
     if: needs.information.outputs.environment == 'edge'
     needs:
       - information
@@ -227,6 +231,7 @@ jobs:
 
   publish-beta:
     name: 📢 Publish to beta repository
+    permissions: {}
     if: |
       needs.information.outputs.environment == 'beta' ||
       needs.information.outputs.environment == 'stable'
@@ -254,6 +259,7 @@ jobs:
 
   publish-stable:
     name: 📢 Publish to stable repository
+    permissions: {}
     if: needs.information.outputs.environment == 'stable'
     needs:
       - information
