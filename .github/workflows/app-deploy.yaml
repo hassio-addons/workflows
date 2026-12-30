@@ -99,6 +99,7 @@ jobs:
     name: 👷 Build & Deploy ${{ matrix.architecture }}
     permissions:
       contents: read
+      id-token: write # Proves to Cosign who is signing
       packages: write
     needs: information
     runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
@@ -139,6 +140,7 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: 🚀 Build and push
+        id: build
         uses: docker/build-push-action@v7.4.0
         with:
           outputs: type=image,push=true,compression=zstd,compression-level=9,force-compression=true,oci-mediatypes=true
@@ -162,10 +164,25 @@ jobs:
             BUILD_REF=${{ github.sha }}
             BUILD_REPOSITORY=${{ github.repository }}
             BUILD_VERSION=${{ needs.information.outputs.version }}
+      - name: 🏗 Set up Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+      - name: 🔏 Sign image
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}/${{ matrix.architecture }}@${{ steps.build.outputs.digest }}
+        run: |
+          # The signing services can have a hiccup, so give them a few tries
+          for attempt in {1..5}; do
+            cosign sign --yes "${IMAGE}" && exit 0
+            echo "Attempt ${attempt} failed, trying again..."
+            sleep $((2 ** attempt))
+          done
+          echo "::error::Could not sign ${IMAGE}"
+          exit 1
 
   manifest:
     name: 👷 Build & Push Multi Arch Manifest
     permissions:
+      id-token: write # Proves to Cosign who is signing
       packages: write
     needs:
       - information
@@ -181,27 +198,44 @@ jobs:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: 🚀 Create and push manifest
+      - name: 🏗 Set up Cosign
+        uses: sigstore/cosign-installer@v4.1.4
+      - name: 🚀 Create, push and sign manifest
         env:
-          REPO_OWNER: ${{ github.repository_owner }}
-          SLUG: ${{ needs.information.outputs.slug }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}
           ENVIRONMENT: ${{ needs.information.outputs.environment }}
           VERSION: ${{ needs.information.outputs.version }}
           ARCHITECTURES: ${{ needs.information.outputs.architectures }}
-        # yamllint disable rule:line-length
         run: |
           sources=()
-          for arch in $(echo "${ARCHITECTURES}" | jq -r '.[]'); do
-            sources+=("ghcr.io/${REPO_OWNER}/${SLUG}/${arch}:${VERSION}")
+          for arch in $(jq -r '.[]' <<< "${ARCHITECTURES}"); do
+            sources+=("${IMAGE}/${arch}:${VERSION}")
           done
 
           docker buildx imagetools create \
-            --tag "ghcr.io/${REPO_OWNER}/${SLUG}:${ENVIRONMENT}" \
+            --metadata-file metadata.json \
+            --tag "${IMAGE}:${ENVIRONMENT}" \
+            --tag "${IMAGE}:${VERSION}" \
             "${sources[@]}"
 
-          docker buildx imagetools create \
-            --tag "ghcr.io/${REPO_OWNER}/${SLUG}:${VERSION}" \
-            "${sources[@]}"
+          digest=$(jq -er '."containerimage.descriptor".digest' metadata.json)
+
+          # The signing services can have a hiccup, so give them a few tries.
+          # Verifying it as well means only signed images get announced.
+          for attempt in {1..5}; do
+            if cosign sign --yes "${IMAGE}@${digest}" \
+              && cosign verify "${IMAGE}@${digest}" \
+                --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+                --certificate-identity-regexp "^https://github\.com/hassio-addons/workflows/" \
+                --certificate-github-workflow-repository "${GITHUB_REPOSITORY}";
+            then
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed, trying again..."
+            sleep $((2 ** attempt))
+          done
+          echo "::error::Could not sign ${IMAGE}@${digest}"
+          exit 1
 
   publish-edge:
     name: 📢 Publish to edge repository

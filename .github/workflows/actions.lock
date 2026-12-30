@@ -23,6 +23,7 @@ workflows:
         - 'docker/setup-buildx-action@v4.4.1'
         - 'frenck/action-addon-information@v1.4.2'
         - 'peter-evans/repository-dispatch@v4.0.2'
+        - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/base-ci.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/dependency-review-action@v5.0.1'
@@ -40,6 +41,7 @@ workflows:
         - 'docker/login-action@v4.8.0'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'frenck/action-addon-information@v1.4.2'
+        - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/labels.yaml':
         - 'micnncim/action-label-syncer@v1.3.0'
     '.github/workflows/lock.yaml':
@@ -152,6 +154,11 @@ dependencies:
         commit: 'sha1-a8c0645c9a394340fc4c35b945a4c5d227fd82da'
         owner_id: 58292376
         repo_id: 139022359
+    'sigstore/cosign-installer@v4.1.4':
+        ref: 'v4.1.4'
+        commit: 'sha1-881c63bd87e38389154debd8331404ce7ca8a3ab'
+        owner_id: 71096353
+        repo_id: 351211695
     'zizmorcore/zizmor-action@v0.10.0':
         ref: 'v0.10.0'
         commit: 'sha1-1e39f8d373aa54ec2f761ee0c382a90848d21b38'
