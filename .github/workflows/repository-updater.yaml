@@ -21,6 +21,7 @@ jobs:
   publish:
     name: Publish app update
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 🚀 Run Repository Updater
         uses: hassio-addons/repository-updater@c7cece7bb502aeae1f3fdcf2b02a5fa200add71d # v3.0.0
