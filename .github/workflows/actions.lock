@@ -10,7 +10,7 @@ workflows:
         - 'actions/dependency-review-action@v5.0.1'
         - 'docker/build-push-action@v7.4.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'frenck/action-addon-information@v1.4.2'
+        - 'frenck/action-addon-information@v1.4.3'
         - 'frenck/action-app-linter@v3.0.0'
         - 'frenck/action-yamllint@v1.5.0'
         - 'hadolint/hadolint-action@v3.5.0'
@@ -21,7 +21,7 @@ workflows:
         - 'docker/build-push-action@v7.4.0'
         - 'docker/login-action@v4.8.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'frenck/action-addon-information@v1.4.2'
+        - 'frenck/action-addon-information@v1.4.3'
         - 'peter-evans/repository-dispatch@v4.0.2'
         - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/base-ci.yaml':
@@ -29,7 +29,7 @@ workflows:
         - 'actions/dependency-review-action@v5.0.1'
         - 'docker/build-push-action@v7.4.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'frenck/action-addon-information@v1.4.2'
+        - 'frenck/action-addon-information@v1.4.3'
         - 'frenck/action-app-linter@v3.0.0'
         - 'frenck/action-yamllint@v1.5.0'
         - 'hadolint/hadolint-action@v3.5.0'
@@ -40,7 +40,7 @@ workflows:
         - 'docker/build-push-action@v7.4.0'
         - 'docker/login-action@v4.8.0'
         - 'docker/setup-buildx-action@v4.4.1'
-        - 'frenck/action-addon-information@v1.4.2'
+        - 'frenck/action-addon-information@v1.4.3'
         - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/labels.yaml':
         - 'micnncim/action-label-syncer@v1.3.0'
@@ -107,9 +107,9 @@ dependencies:
         commit: 'sha1-f87e5991a6d7451dcb8d9637bfbc97413f497069'
         owner_id: 5429470
         repo_id: 288485773
-    'frenck/action-addon-information@v1.4.2':
-        ref: 'v1.4.2'
-        commit: 'sha1-ce1377e9851cf569c29329e65fb2c57e67ca0f69'
+    'frenck/action-addon-information@v1.4.3':
+        ref: 'v1.4.3'
+        commit: 'sha1-92daaa016bdfb02ed0568129904d5a33cc6a289d'
         owner_id: 195327
         repo_id: 329457180
     'frenck/action-app-linter@v3.0.0':

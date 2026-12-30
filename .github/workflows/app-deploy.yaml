@@ -60,7 +60,7 @@ jobs:
           persist-credentials: false
       - name: 🚀 Run app information action
         id: information
-        uses: frenck/action-addon-information@v1.4.2
+        uses: frenck/action-addon-information@v1.4.3
       - name: 🚀 Process possible slug override
         id: override
         env:
