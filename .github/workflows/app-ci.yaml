@@ -225,8 +225,13 @@ jobs:
           BUILD_FILE: ${{ needs.information.outputs.build }}
         run: |
           echo "date=$(date +"%Y-%m-%dT%H:%M:%SZ")" >> "$GITHUB_OUTPUT"
-          from=$(yq --no-colors eval ".build_from.${ARCHITECTURE}" "${BUILD_FILE}")
-          echo "from=${from}" >> "$GITHUB_OUTPUT"
+
+          # The build file is deprecated. Without one, the base image is the
+          # default of the BUILD_FROM argument in the Dockerfile.
+          if [[ -n "${BUILD_FILE}" ]]; then
+            from=$(yq --no-colors eval ".build_from.${ARCHITECTURE}" "${BUILD_FILE}")
+            echo "from=${from}" >> "$GITHUB_OUTPUT"
+          fi
 
           if [[ "${ARCHITECTURE}" = "amd64" ]]; then
             echo "platform=linux/amd64" >> "$GITHUB_OUTPUT"
@@ -250,7 +255,7 @@ jobs:
             BUILD_ARCH=${{ matrix.architecture }}
             BUILD_DATE=${{ steps.flags.outputs.date }}
             BUILD_DESCRIPTION=${{ needs.information.outputs.description }}
-            BUILD_FROM=${{ steps.flags.outputs.from }}
+            ${{ steps.flags.outputs.from && format('BUILD_FROM={0}', steps.flags.outputs.from) }}
             BUILD_NAME=${{ needs.information.outputs.name }}
             BUILD_REF=${{ github.sha }}
             BUILD_REPOSITORY=${{ github.repository }}
