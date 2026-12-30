@@ -11,7 +11,7 @@ workflows:
         - 'docker/build-push-action@v7.4.0'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'frenck/action-addon-information@v1.4.2'
-        - 'frenck/action-app-linter@v2.21.3'
+        - 'frenck/action-app-linter@v3.0.0'
         - 'frenck/action-yamllint@v1.5.0'
         - 'hadolint/hadolint-action@v3.5.0'
         - 'ludeeus/action-shellcheck@2.0.0'
@@ -30,7 +30,7 @@ workflows:
         - 'docker/build-push-action@v7.4.0'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'frenck/action-addon-information@v1.4.2'
-        - 'frenck/action-app-linter@v2.21.3'
+        - 'frenck/action-app-linter@v3.0.0'
         - 'frenck/action-yamllint@v1.5.0'
         - 'hadolint/hadolint-action@v3.5.0'
         - 'ludeeus/action-shellcheck@2.0.0'
@@ -112,9 +112,9 @@ dependencies:
         commit: 'sha1-ce1377e9851cf569c29329e65fb2c57e67ca0f69'
         owner_id: 195327
         repo_id: 329457180
-    'frenck/action-app-linter@v2.21.3':
-        ref: 'v2.21.3'
-        commit: 'sha1-479f4f053b96ed00a83ce2c7d8f858e22475aa98'
+    'frenck/action-app-linter@v3.0.0':
+        ref: 'v3.0.0'
+        commit: 'sha1-95b30c46a7dce97b6fcf8ac4b0eee296b95fedec'
         owner_id: 195327
         repo_id: 329084004
     'frenck/action-yamllint@v1.5.0':
