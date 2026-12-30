@@ -46,6 +46,11 @@ workflows:
         - 'micnncim/action-label-syncer@v1.3.0'
     '.github/workflows/lock.yaml':
         - 'dessant/lock-threads@v6.0.2'
+    '.github/workflows/mirror.yaml':
+        - 'actions/checkout@v7.0.1'
+        - 'docker/login-action@v4.8.0'
+        - 'regclient/actions@v0.2.0'
+        - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/pr-labels.yaml': []
     '.github/workflows/release-drafter.yaml':
         - 'release-drafter/release-drafter@v8.1.0'
@@ -149,6 +154,11 @@ dependencies:
         commit: 'sha1-3f40440ec41d4ddbb8d5547227de8c83cd0ca85d'
         owner_id: 18365890
         repo_id: 220359305
+    'regclient/actions@v0.2.0':
+        ref: 'v0.2.0'
+        commit: 'sha1-dd58ad94f76adb73d8ac1bf75ed25f01545d5b32'
+        owner_id: 71033422
+        repo_id: 502726862
     'release-drafter/release-drafter@v8.1.0':
         ref: 'v8.1.0'
         commit: 'sha1-a8c0645c9a394340fc4c35b945a4c5d227fd82da'
