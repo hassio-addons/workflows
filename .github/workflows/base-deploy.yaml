@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 # A release has its own queue. Sharing one with the updates on the main branch
 # would let a new merge cancel a release that is still waiting for its turn.
@@ -61,9 +60,13 @@ jobs:
 
   deploy:
     name: 👷 Build & Deploy ${{ matrix.architecture }}
+    permissions:
+      contents: read
+      packages: write
     needs: information
     runs-on: ${{ matrix.architecture == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     strategy:
+      fail-fast: false
       matrix:
         architecture: ${{ fromJson(needs.information.outputs.architectures) }}
     steps:
@@ -109,9 +112,7 @@ jobs:
           # zizmor: ignore[template-injection] - path input to action, not shell-executed
           context: ${{ needs.information.outputs.target }}
           file: ${{ needs.information.outputs.target }}/Dockerfile
-          cache-from: |
-            type=gha,scope=${{ matrix.architecture }}
-            type=registry,ref=ghcr.io/${{ github.repository_owner }}/${{ needs.information.outputs.slug }}/${{ matrix.architecture }}:edge
+          cache-from: type=gha,scope=${{ matrix.architecture }}
           cache-to: type=gha,mode=max,scope=${{ matrix.architecture }}
           platforms: ${{ steps.flags.outputs.platform }}
           build-args: |
@@ -124,6 +125,8 @@ jobs:
 
   manifest:
     name: 👷 Build & Push Multi Arch Manifest
+    permissions:
+      packages: write
     needs:
       - information
       - deploy
