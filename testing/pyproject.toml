@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "app-testing"
+version = "0.0.0"
+description = "Test the images of Home Assistant Community Apps with pytest"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["pytest==9.2.0", "testcontainers==4.16.0"]
+
+# This makes pytest load it, wherever this package is installed
+[project.entry-points.pytest11]
+app_testing = "app_testing.plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app_testing"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812", # Conflicts with the formatter
+  "CPY001", # The license is in one place
+  "D203", # Conflicts with D211
+  "D213", # Conflicts with D212
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+  "INP001", # Tests are not a package
+  "PLR2004", # Values to compare with speak for themselves
+  "S101", # Tests are made of asserts
+]

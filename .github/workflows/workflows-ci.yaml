@@ -95,3 +95,31 @@ jobs:
           persist-credentials: false
       - name: 🚀 Run zizmor
         uses: zizmorcore/zizmor-action@v0.10.0
+
+  test-testing:
+    name: App testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: testing
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🏗 Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+      - name: 🚀 Run Ruff
+        env:
+          # renovate: datasource=pypi depName=ruff
+          RUFF_VERSION: 0.17.8
+        run: |
+          uvx "ruff@${RUFF_VERSION}" check
+          uvx "ruff@${RUFF_VERSION}" format --check
+      - name: 👷 Build the image for the tests
+        run: docker build --tag test-app-testing tests
+      - name: 🚀 Run the tests
+        run: uv run --locked pytest --image test-app-testing
