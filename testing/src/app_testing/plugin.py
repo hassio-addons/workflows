@@ -56,15 +56,16 @@ def supervisor() -> Iterator[Supervisor]:
 @pytest.fixture
 def start_app(image: str) -> Iterator[StartApp]:
     """Provide a function to start an app, which is removed after the test."""
+    default = image
     with ExitStack() as containers:
 
         def start(
-            name: str | None = None,
+            image: str | None = None,
             *,
             env: dict[str, str] | None = None,
             supervisor: Supervisor | None = None,
         ) -> App:
-            container = DockerContainer(name or image, env=dict(env or {}))
+            container = DockerContainer(image or default, env=dict(env or {}))
             if supervisor:
                 container.with_env("SUPERVISOR_SOCKET", supervisor.SOCKET)
                 container.with_volume_mapping(

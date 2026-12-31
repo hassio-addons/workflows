@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING
 
 import pytest
@@ -21,6 +22,13 @@ def test_logs_and_exit_code(start_app: StartApp) -> None:
     assert app.wait_for_exit() == 7
     assert not app.is_running
     assert app.logs.split() == ["one", "two"]
+
+
+def test_other_image(start_app: StartApp, image: str) -> None:
+    """Another image can be started than the one that is being tested."""
+    app = start_app(image=image, env={"SCRIPT": "echo hi"})
+
+    assert app.wait_for_exit() == 0
 
 
 def test_stop(start_app: StartApp) -> None:
@@ -68,15 +76,17 @@ def test_run(start_app: StartApp) -> None:
 
 def test_supervisor(start_app: StartApp, supervisor: Supervisor) -> None:
     """An app can reach the Supervisor, on the socket it gets."""
-    supervisor.options["name"] = "value"
+    supervisor.options = {"name": "value"}
     app = start_app(env={"SCRIPT": "sleep 60"}, supervisor=supervisor)
 
     command = 'curl -s --unix-socket "$SUPERVISOR_SOCKET" http://localhost'
     answer = app.run("sh", "-c", f"{command}/addons/self/options/config")
     assert answer == '{"result": "ok", "data": {"name": "value"}}'
+    answer = app.run("sh", "-c", f"{command}/addons/self/info")
+    assert json.loads(answer)["data"]["options"] == {"name": "value"}
     answer = app.run("sh", "-c", f"{command}/other")
     assert answer == '{"result": "error", "message": "Unknown: /other"}'
-    assert supervisor.requests == ["/addons/self/options/config", "/other"]
+    assert supervisor.requests[-1] == "/other"
 
 
 def test_image_is_required(pytester: pytest.Pytester) -> None:

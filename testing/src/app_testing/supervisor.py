@@ -40,12 +40,10 @@ class Supervisor:
             "/addons/self/info": {
                 "description": "An app that is being tested",
                 "name": "Test app",
-                "options": self.options,
                 "update_available": False,
                 "version": "1.0.0",
                 "version_latest": "1.0.0",
             },
-            "/addons/self/options/config": self.options,
         }
         self.requests: list[str] = []
 
@@ -59,7 +57,7 @@ class Supervisor:
             def do_GET(self) -> None:
                 """Answer a request."""
                 supervisor.requests.append(self.path)
-                data = supervisor.responses.get(self.path)
+                data = supervisor.response(self.path)
                 if data is None:
                     status = HTTPStatus.NOT_FOUND
                     answer = {"result": "error", "message": f"Unknown: {self.path}"}
@@ -80,6 +78,8 @@ class Supervisor:
         self._folder = tempfile.TemporaryDirectory()
         path = Path(self._folder.name)
         self._server = ThreadingUnixStreamServer(str(path / "supervisor.sock"), Handler)
+        # An app that is still connected should not keep us from stopping
+        self._server.daemon_threads = True
         # Whatever user the app runs as, it has to be able to use it
         path.chmod(0o755)
         (path / "supervisor.sock").chmod(0o666)
@@ -96,6 +96,15 @@ class Supervisor:
         self._server.shutdown()
         self._server.server_close()
         self._folder.cleanup()
+
+    def response(self, path: str) -> Any | None:  # noqa: ANN401
+        """Return the answer to a request, or None if there isn't any."""
+        data = self.responses.get(path)
+        if path == "/addons/self/info" and data is not None:
+            return {"options": self.options, **data}
+        if path == "/addons/self/options/config" and data is None:
+            return self.options
+        return data
 
     @property
     def folder(self) -> str:

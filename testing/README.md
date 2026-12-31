@@ -42,6 +42,7 @@ uv run --no-project --with-requirements tests/requirements.txt \
 ## Working on it
 
 ```bash
+cd testing
 docker build --tag test-app-testing tests
 uv run pytest --image test-app-testing
 uvx ruff check && uvx ruff format --check
