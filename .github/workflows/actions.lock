@@ -13,6 +13,7 @@ workflows:
         - 'frenck/action-addon-information@v1.4.3'
         - 'frenck/action-app-linter@v3.0.0'
         - 'frenck/action-yamllint@v1.5.0'
+        - 'frenck/pytest-homeassistant-app@v0.1.0'
         - 'hadolint/hadolint-action@v3.5.0'
         - 'ludeeus/action-shellcheck@2.0.0'
         - 'zizmorcore/zizmor-action@v0.10.0'
@@ -87,6 +88,11 @@ dependencies:
         commit: 'sha1-4391f3da665fdf50b6810c1a66712fb9ba21aa93'
         owner_id: 44036562
         repo_id: 200437066
+    'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951':
+        ref: 'v10.4.2'
+        commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
+        owner_id: 115962839
+        repo_id: 846733598
     'dessant/lock-threads@v6.0.2':
         ref: 'v6.0.2'
         commit: 'sha1-89ae32b08ed1a541efecbab17912962a5e38981c'
@@ -122,6 +128,13 @@ dependencies:
         commit: 'sha1-34b4bbcaeabedcfefad6adea8c5bbc42af0e2d47'
         owner_id: 195327
         repo_id: 329023533
+    'frenck/pytest-homeassistant-app@v0.1.0':
+        ref: 'v0.1.0'
+        commit: 'sha1-e6d8f575499bc4f88343cd8242dc1142b4364f43'
+        owner_id: 195327
+        repo_id: 1520521021
+        uses:
+            - 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951'
     'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c':
         ref: 'v4.39.7'
         commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
