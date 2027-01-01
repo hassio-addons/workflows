@@ -245,6 +245,9 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           push: false
+          # The tests below need the image
+          load: true
+          tags: local/test-app:ci
           # zizmor: ignore[template-injection] - path input to action, not shell-executed
           context: ${{ needs.information.outputs.target }}
           file: ${{ needs.information.outputs.target }}/Dockerfile
@@ -260,3 +263,24 @@ jobs:
             BUILD_REF=${{ github.sha }}
             BUILD_REPOSITORY=${{ github.repository }}
             BUILD_VERSION=edge
+      - name: ℹ️ Find the version that users have now
+        id: released
+        env:
+          APP: ${{ needs.information.outputs.target }}
+        run: |
+          # Without it, as with an app that is not released yet, there is no
+          # update to test.
+          store="${RUNNER_TEMP}/store"
+          git clone --quiet --depth 1 \
+            https://github.com/hassio-addons/repository "${store}"
+          slug=$(yq --no-colors eval ".slug" "${APP}/config.yaml")
+          if grep --quiet --line-regexp "slug: ${slug}" "${store}"/*/config.yaml; then
+            echo "store=${store}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 🚀 Test
+        uses: frenck/pytest-homeassistant-app@v0.1.0
+        with:
+          app: ${{ needs.information.outputs.target }}
+          image: local/test-app:ci
+          store: ${{ steps.released.outputs.store }}
+          args: -ra --durations=5
