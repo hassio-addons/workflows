@@ -150,6 +150,22 @@ jobs:
       - name: 🚀 Run YAMLLint
         uses: frenck/action-yamllint@v1.5.0
 
+  lint-prek:
+    name: prek
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 🚀 Run prek
+        if: hashFiles('.pre-commit-config.yaml') != ''
+        uses: j178/prek-action@v3.1.3
+        with:
+          # The newest version that this version of the action knows
+          prek-version: latest-known
+
   lint-prettier:
     name: Prettier
     runs-on: ubuntu-latest
@@ -201,6 +217,7 @@ jobs:
       - lint-app
       - lint-hadolint
       - lint-json
+      - lint-prek
       - lint-prettier
       - lint-shellcheck
       - lint-yamllint
